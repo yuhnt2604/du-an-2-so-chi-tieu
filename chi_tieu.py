@@ -88,7 +88,7 @@ class SoChiTieu:
             with open(duong_dan, encoding="utf-8") as f:
                 data = json.load(f)
         except FileNotFoundError:
-            return []
+            return cls(duong_dan)
         except json.JSONDecodeError:
             raise ValueError(f"File hong: {duong_dan}")
         else:
