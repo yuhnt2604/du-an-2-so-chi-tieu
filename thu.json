@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "ngay": "2026-12-01",
+    "so_tien": 45000,
+    "danh_muc": "an_uong",
+    "ghi_chu": "Pho bo"
+  },
+  {
+    "id": 2,
+    "ngay": "2026-12-01",
+    "so_tien": 12000,
+    "danh_muc": "di_lai",
+    "ghi_chu": "Xe buyt"
+  },
+  {
+    "id": 3,
+    "ngay": "2026-11-30",
+    "so_tien": 150000,
+    "danh_muc": "hoc_tap",
+    "ghi_chu": "Sach Python"
+  },
+  {
+    "id": 4,
+    "ngay": "2026-12-03",
+    "so_tien": 250000,
+    "danh_muc": "hoc_tap",
+    "ghi_chu": "Khoa hoc Udemy"
+  },
+  {
+    "id": 5,
+    "ngay": "2026-12-02",
+    "so_tien": 30000,
+    "danh_muc": "an_uong",
+    "ghi_chu": ""
+  },
+  {
+    "id": 6,
+    "ngay": "2026-12-05",
+    "so_tien": 80000,
+    "danh_muc": "giai_tri",
+    "ghi_chu": "Xem phim"
+  }
+]

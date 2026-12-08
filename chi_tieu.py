@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
+import json
 DANH_MUC = ("an_uong", "di_lai", "hoc_tap", "giai_tri", "khac")
 
 @dataclass
@@ -77,6 +78,25 @@ class SoChiTieu:
         res.append(f"{'TONG':<9}{sum(self.tong_theo_danh_muc(thang).values()):>12,}")
         return res
 
+    def luu(self) -> None:
+        with open(self.duong_dan, "w", encoding="utf-8") as f:
+            json.dump([asdict(khoan) for khoan in self.khoan], f, indent=2, ensure_ascii=False)
+
+    @classmethod
+    def tu_file(cls, duong_dan: str) -> "SoChiTieu":
+        try:
+            with open(duong_dan, encoding="utf-8") as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            return []
+        except json.JSONDecodeError:
+            raise ValueError(f"File hong: {duong_dan}")
+        else:
+            res = cls(duong_dan)
+            for khoan_chi in data:
+                res.khoan.append(KhoanChi(**khoan_chi))
+            return res
+
 # if __name__ == "__main__":
 #     so = SoChiTieu("thu.json")
 #     print(so.them("2026-12-01", 45_000, "an_uong", "  Pho bo "))
@@ -105,6 +125,17 @@ if __name__ == "__main__":
     print(so.tong_theo_danh_muc("2026-12"))
     for dong in so.bao_cao_thang("2026-12") + so.bao_cao_thang("2026-10"):
         print(dong)
+    so.luu()
+    so2 = SoChiTieu.tu_file("thu.json")
+    print(len(so2), so2.khoan == so.khoan, type(so2.khoan[0]).__name__)
+    print(len(SoChiTieu.tu_file("khong_co.json")))
+    with open("hong.json", "w", encoding="utf-8") as f:
+        f.write('[{"id": 1,')
+    try:
+        SoChiTieu.tu_file("hong.json")
+    except ValueError as e:
+        print("Loi:", e)
+
     
 
 
