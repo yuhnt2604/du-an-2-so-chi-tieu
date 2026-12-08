@@ -42,16 +42,69 @@ class SoChiTieu:
     def __len__(self) -> int:
         return len(self.khoan)
 
+    def xoa(self, id: int) -> bool:
+        if id in [p.id for p in self.khoan]:
+            self.khoan.pop(id-1)
+            return True
+        return False
+
+    def loc_thang(self, thang: str) -> list[KhoanChi]:
+        khoan_trong_thang = list()
+        for khoan in self.khoan:
+            if khoan.ngay.startswith(thang + "-"):
+                khoan_trong_thang.append(khoan)
+        return sorted(khoan_trong_thang, key = lambda x: (x.ngay.split('-')[2], x.id))
+
+    def tong_theo_danh_muc(self, thang: str) -> dict[str, int]:
+        tong = dict()
+        for khoan in self.loc_thang(thang):
+            if khoan.danh_muc in DANH_MUC:
+                tong[khoan.danh_muc] = tong.get(khoan.danh_muc, 0) + khoan.so_tien
+        ds_sap_xep = sorted(tong.items(), key = lambda x: (-x[1], x[0]))
+        return {danh_muc: so_tien for danh_muc, so_tien in ds_sap_xep}
+
+    def bao_cao_thang(self, thang: str) -> list[str]:
+        res = list()
+        if not self.loc_thang(thang):
+            res.append(f"Thang {thang}: chua co khoan chi")
+            return res
+        res.append(f"== Thang {thang}: {len(self.loc_thang(thang))} khoan ==")
+        for khoan in self.loc_thang(thang):
+            res.append(str(khoan))
+        res.append("-- Theo danh muc --")
+        for danh_muc, tien in self.tong_theo_danh_muc(thang).items():
+            res.append(f"{danh_muc:<9}{tien:>12,}")
+        res.append(f"{'TONG':<9}{sum(self.tong_theo_danh_muc(thang).values()):>12,}")
+        return res
+
+# if __name__ == "__main__":
+#     so = SoChiTieu("thu.json")
+#     print(so.them("2026-12-01", 45_000, "an_uong", "  Pho bo "))
+#     print(so.them("2026-12-01", 12_000, "di_lai"))
+#     for ngay, tien, dm in [("2026-12-1", 5, "khac"), ("2026-12-31", 0, "khac"), ("2026-12-31", 5, "mua_sam")]:
+#         try:
+#             so.them(ngay, tien, dm)
+#         except ValueError as e:
+#             print("Loi:", e)
+#     print(len(so), so.khoan[0].ghi_chu == "Pho bo")
+
 if __name__ == "__main__":
     so = SoChiTieu("thu.json")
-    print(so.them("2026-12-01", 45_000, "an_uong", "  Pho bo "))
-    print(so.them("2026-12-01", 12_000, "di_lai"))
-    for ngay, tien, dm in [("2026-12-1", 5, "khac"), ("2026-12-31", 0, "khac"), ("2026-12-31", 5, "mua_sam")]:
-        try:
-            so.them(ngay, tien, dm)
-        except ValueError as e:
-            print("Loi:", e)
-    print(len(so), so.khoan[0].ghi_chu == "Pho bo")
+    for ngay, tien, dm, gc in [
+        ("2026-12-01", 45_000, "an_uong", "Pho bo"),
+        ("2026-12-01", 12_000, "di_lai", "Xe buyt"),
+        ("2026-11-30", 150_000, "hoc_tap", "Sach Python"),
+        ("2026-12-03", 250_000, "hoc_tap", "Khoa hoc Udemy"),
+        ("2026-12-02", 30_000, "an_uong", ""),
+        ("2026-12-05", 80_000, "giai_tri", "Xem phim"),
+        ("2026-12-05", 2_000, "khac", "Gui xe"),
+    ]:
+        so.them(ngay, tien, dm, gc)
+    print(so.xoa(7), so.xoa(7), len(so))
+    print([k.id for k in so.loc_thang("2026-12")])
+    print(so.tong_theo_danh_muc("2026-12"))
+    for dong in so.bao_cao_thang("2026-12") + so.bao_cao_thang("2026-10"):
+        print(dong)
     
 
 
